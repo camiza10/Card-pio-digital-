@@ -1,0 +1,51 @@
+{
+  "name": "argon4-pizzaria-fullstack",
+  "version": "1.0.0",
+  "description": "Sistema Comercial de Cardápio Digital, Pedidos Online, WhatsApp Cloud API e Rastreamento de Campanhas para Pizzarias e Restaurantes (Argon 4)",
+  "type": "module",
+  "scripts": {
+    "start": "node server/src/start.mjs",
+    "test": "node --test tests/argon4-suite.mjs",
+    "verify:migrations": "node scripts/verify-migrations-order.mjs",
+    "homolog:pg": "node scripts/run-postgres-homologation.mjs",
+    "test:pg:rls": "node --test tests/postgres-integration-rls.mjs",
+    "check:env": "node scripts/check-codespaces-env.mjs",
+    "test:e2e:browser": "node scripts/run-browser-e2e-chromium.mjs",
+    "test:e2e:admin": "node scripts/run-browser-e2e-admin-17_1.mjs",
+    "backup:verify": "node scripts/backup-and-restore.mjs --verify-restore",
+    "check:syntax": "node -e \"const fs=require('node:fs'),cp=require('node:child_process'),path=require('node:path');function walk(d){let r=[];for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())r=r.concat(walk(f));else if(e.name.endsWith('.mjs'))r.push(f);}return r;}for(const f of ['server','scripts','tests'].flatMap(walk)){const res=cp.spawnSync(process.execPath,['--check',f],{stdio:'inherit'});if(res.status!==0)process.exit(res.status);}console.log('SYNTAX_OK');\"",
+    "test:load:m23": "node scripts/run-mission23-load-and-integrity.mjs",
+    "homolog:m24": "node scripts/run-mission24-staging-homologation.mjs",
+    "migrate:pg": "node scripts/migrate-postgres.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
+    "build": "npm run check:syntax && npm run verify:migrations && node scripts/build.mjs",
+    "test:m26": "node --test tests/mission26.mjs",
+    "test:m26:browser": "node tests/browser26.mjs",
+    "test:m26:dist": "node tests/dist26.mjs",
+    "test:m27": "node --test tests/mission27.mjs",
+    "test:m27:browser": "node tests/browser27.mjs",
+    "db:inspect": "node scripts/db28.mjs inspect",
+    "db:install": "node scripts/db28.mjs install",
+    "db:verify": "node scripts/db28.mjs verify",
+    "db:seed": "node scripts/db28.mjs seed",
+    "staff:create": "node scripts/db28.mjs staff",
+    "test:m28": "node --test tests/mission28.mjs",
+    "test:m28:browser": "node tests/browser28.mjs",
+    "test:m29": "node --test tests/mission29.mjs",
+    "test:isolated": "bash scripts/test-isolated.sh"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "qrcode": "1.5.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "jsqr": "1.4.0",
+    "playwright-core": "1.57.0",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
+  }
+}

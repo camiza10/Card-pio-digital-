@@ -1,0 +1,38 @@
+{
+  "name": "Argon 4 — Forno Nobre Pizzaria (Homologação Codespaces & Supabase)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bookworm",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Argon 4 Cardápio Digital & API (HTTP)",
+      "onAutoForward": "openPreview",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "npm install",
+  "postStartCommand": "node scripts/check-codespaces-env.mjs",
+  "remoteEnv": {
+    "PORT": "3000"
+  },
+  "secrets": {
+    "DATABASE_URL": {
+      "description": "String de conexão PostgreSQL do projeto Supabase de HOMOLOGAÇÃO (postgresql://postgres:...)"
+    },
+    "ADMIN_API_TOKEN": {
+      "description": "Token administrativo aleatório (>= 32 caracteres hexadecimais)"
+    },
+    "SESSION_SECRET": {
+      "description": "Segredo HMAC-SHA256 para assinatura de sessões administrativas (>= 32 caracteres)"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "files.exclude": {
+          "**/node_modules": true,
+          "**/data/*.sqlite*": false
+        }
+      }
+    }
+  }
+}

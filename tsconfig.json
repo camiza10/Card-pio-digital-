@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": true,
+    "target": "ES2022", "module": "NodeNext", "types": ["node"]
+  },
+  "include": ["server/src/domain/storeRules.mjs", "scripts/build.mjs"]
+}

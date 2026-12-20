@@ -1,0 +1,75 @@
+name: Argon 4 CI — Regressão e PostgreSQL isolado
+
+on:
+  push:
+    branches: [main, master, missao-29]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-local-suite:
+    name: Build, Sintaxe, Migrations e Suíte Local (Node 20)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js 20 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalação limpa reproduzível (npm ci)
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json ausente. Gere-o com 'npm install --package-lock-only' em ambiente online e faça commit antes do Go-Live."
+            exit 1
+          fi
+          npm ci
+
+      - name: Verificação de sintaxe (.mjs)
+        run: npm run check:syntax
+
+      - name: Verificação das migrations preservadas (0001–0017)
+        run: npm run verify:migrations
+
+      - name: Verificação de tipos e distribuição local
+        run: npm run typecheck && npm run build
+
+      - name: Diagnóstico de ambiente sem segredos
+        run: npm run check:env
+
+      - name: Suíte automatizada completa (SQLite + HTTP real + Contratos)
+        run: npm test
+        env:
+          NODE_ENV: test
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run typecheck && npm run build
+      - run: npm ci --prefix dist --omit=dev --ignore-scripts
+      - name: PostgreSQL local descartável sem segredos do projeto
+        run: |
+          export PG_BIN="$(find /usr/lib/postgresql -type f -name pg_ctl -printf '%h\n' | sort -V | tail -1)"
+          test -x "$PG_BIN/pg_ctl"
+          npm run test:isolated -- m26 m27 m28 m29 pg:rls m26:dist
+      - name: Expediente em Chromium
+        run: |
+          export PG_BIN="$(find /usr/lib/postgresql -type f -name pg_ctl -printf '%h\n' | sort -V | tail -1)"
+          export CHROMIUM_BIN="$(command -v google-chrome)"
+          npm run test:isolated -- m28:browser

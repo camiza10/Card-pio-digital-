@@ -1,0 +1,43 @@
+# Variáveis de ambiente e segredos (NUNCA versionar)
+.env
+.env.*
+!.env.example
+
+# Dependências e builds
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Bancos locais SQLite e perfis temporários de navegador
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/chrome-profile-*
+
+# Arquivos de sistema e logs
+.DS_Store
+*.log
+
+dist/
+
+# Dados e artefatos operacionais
+data/
+backups/
+*.dump
+*.backup
+*.sql.gz
+*.sqlite*
+*.pem
+*.key
+*.p12
+*.pgpass
+.pgpass
+.pg_service.conf
+*.env
+.envrc
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.zip

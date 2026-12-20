@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!server/
+!public/
+!supabase/
+!scripts/
+**/.env*
+**/*.pem
+**/*.key
+**/*.log
+**/node_modules/
