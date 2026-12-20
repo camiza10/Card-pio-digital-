@@ -1,3 +1,4 @@
+import {controlledMigration} from './controlledMigration.mjs';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -39,7 +40,7 @@ export async function installSchema(pool) {
     }
     for (const {file} of migrations) {
       const sql = fs.readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8');
-      await client.query(sql);
+      await client.query(controlledMigration(file,sql).local);
       console.log('Aplicada',file);
     }
   } catch(err) {

@@ -32,6 +32,7 @@
     "test:m28": "node --test tests/mission28.mjs",
     "test:m28:browser": "node tests/browser28.mjs",
     "test:m29": "node --test tests/mission29.mjs",
+    "test:m30": "node --test tests/mission30.mjs",
     "test:isolated": "bash scripts/test-isolated.sh"
   },
   "dependencies": {

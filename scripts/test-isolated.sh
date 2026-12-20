@@ -24,7 +24,7 @@ export PGPASSWORD="$(cat "$base/pass")" PGHOST=127.0.0.1 PGPORT="$port" PGUSER=a
 if [[ $# == 0 ]]; then set -- m26 m27 m28; fi
 i=100
 for task in "$@"; do
- case "$task" in m26|m27|m28|m29|m26:browser|m27:browser|m28:browser|m26:dist|pg:rls) ;; *) exit 2;; esac
+ case "$task" in m26|m27|m28|m29|m30|m26:browser|m27:browser|m28:browser|m26:dist|pg:rls) ;; *) exit 2;; esac
  i=$((i+1))
  createdb "missao26_$i"
  export DATABASE_URL="$root/missao26_$i"
