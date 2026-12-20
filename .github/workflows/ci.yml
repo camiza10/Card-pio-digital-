@@ -67,7 +67,7 @@ jobs:
         run: |
           export PG_BIN="$(find /usr/lib/postgresql -type f -name pg_ctl -printf '%h\n' | sort -V | tail -1)"
           test -x "$PG_BIN/pg_ctl"
-          npm run test:isolated -- m26 m27 m28 m29 m30 pg:rls m26:dist
+          npm run test:isolated -- m26 m27 m28 m29 m30 m301 pg:rls m26:dist
       - name: Expediente em Chromium
         run: |
           export PG_BIN="$(find /usr/lib/postgresql -type f -name pg_ctl -printf '%h\n' | sort -V | tail -1)"

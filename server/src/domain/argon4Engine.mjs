@@ -726,6 +726,7 @@ export class Argon4PizzeriaEngine {
 
     const driver = options.orderStore ? (options.orderStore.driver || 'custom') : resolveDatabaseDriver(options.databaseDriver);
     this.databaseDriver = driver;
+    this.allowAutomaticSeed = options.allowAutomaticSeed !== false;
     this.dbPath =
       driver === 'sqlite'
         ? (options.dbPath ||
@@ -890,6 +891,7 @@ export class Argon4PizzeriaEngine {
     this._pendingAuditLogs = [];
     let data = await this.dbStore.loadAll(pending);
     if (data && data.catalog_initialized === false && typeof this.dbStore.seedCatalogIfEmpty === "function") {
+      if (!this.allowAutomaticSeed) throw Error('ARGON_DB_CATALOG_REQUIRED');
       await this.dbStore.seedCatalogIfEmpty({
         establishment: this.state.establishment,
         settings: this.state.settings,

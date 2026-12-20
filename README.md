@@ -1,4 +1,6 @@
-# Argon 4 • Cardápio Digital • Missão 30
+# Argon 4 • Cardápio Digital • Missão 30.1
+
+Para ligar o processo Node ao projeto já instalado, siga [Conexão segura e variáveis](docs/CONEXAO301.md). Execute `npm run db:check` antes da partida. A integração contínua usa PostgreSQL descartável e não realiza deploy.
 
 Consulte [Missão 30](docs/MISSAO30.md) e [instalação e recuperação](docs/INSTALACAO30.md) antes de operar. O Supabase de homologação já foi instalado. Não reaplique as migrations.
 Uma pizzaria por instalação. O Node serve a vitrine, API e painel na mesma origem. Ele mantém as conexões SSE e o processamento da fila. PostgreSQL é a autoridade dos pedidos. Pagamentos por cartão e dinheiro são presenciais. A quitação por Pix exige conferência humana do crédito.
@@ -17,7 +19,7 @@ npm run typecheck
 npm run build
 npm ci --prefix dist --omit=dev --ignore-scripts
 export PG_BIN="$(pg_config --bindir)" CHROMIUM_BIN="$(command -v chromium)"
-npm run test:isolated -- m26 m27 m28 m29 m30 pg:rls m26:dist
+npm run test:isolated -- m26 m27 m28 m29 m30 m301 pg:rls m26:dist
 npm run test:isolated -- m26:browser m27:browser m28:browser
 ```
 

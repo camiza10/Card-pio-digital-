@@ -24,6 +24,8 @@
     "test:m26:dist": "node tests/dist26.mjs",
     "test:m27": "node --test tests/mission27.mjs",
     "test:m27:browser": "node tests/browser27.mjs",
+    "db:check": "node scripts/check-connection.mjs",
+    "test:m301": "node --test tests/mission301.mjs",
     "db:inspect": "node scripts/db28.mjs inspect",
     "db:install": "node scripts/db28.mjs install",
     "db:verify": "node scripts/db28.mjs verify",

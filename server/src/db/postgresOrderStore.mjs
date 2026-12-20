@@ -58,7 +58,8 @@ export function buildPostgresPoolConfig(options = {}) {
     throw new Error('POSTGRES_CONFIG_MISSING: DATABASE_URL válida (postgresql://...) é obrigatória quando DATABASE_DRIVER=postgres.');
   }
 
-  const max = Number(options.max ?? process.env.PG_POOL_MAX ?? 10);
+  const defaultMax = process.env.CARDAPIO_PROJECT_REF ? 5 : 10;
+  const max = Number(options.max ?? process.env.PG_POOL_MAX ?? defaultMax);
   const connectionTimeoutMillis = Number(options.connectionTimeoutMillis ?? process.env.PG_CONNECTION_TIMEOUT_MS ?? 5000);
   const idleTimeoutMillis = Number(options.idleTimeoutMillis ?? process.env.PG_IDLE_TIMEOUT_MS ?? 30000);
   const statementTimeout = Number(options.statement_timeout ?? process.env.PG_STATEMENT_TIMEOUT_MS ?? 10000);
@@ -83,11 +84,13 @@ export function buildPostgresPoolConfig(options = {}) {
 
   return {
     connectionString: connectionString.trim(),
-    max: Number.isFinite(max) && max > 0 ? max : 10,
+    max: Number.isSafeInteger(max) && max > 0 ? max : defaultMax,
     connectionTimeoutMillis: Number.isFinite(connectionTimeoutMillis) && connectionTimeoutMillis > 0 ? connectionTimeoutMillis : 5000,
     idleTimeoutMillis: Number.isFinite(idleTimeoutMillis) && idleTimeoutMillis >= 0 ? idleTimeoutMillis : 30000,
     statement_timeout: Number.isFinite(statementTimeout) && statementTimeout > 0 ? statementTimeout : 10000,
     query_timeout: Number.isFinite(queryTimeout) && queryTimeout > 0 ? queryTimeout : 10000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000,
     allowExitOnIdle: true,
     ssl
   };

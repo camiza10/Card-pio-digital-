@@ -4,6 +4,7 @@ set -euo pipefail
 umask 077
 export PATH="${PG_BIN:-$(pg_config --bindir)}:$PATH"
 unset WHATSAPP_API_BASE_URL WHATSAPP_CLOUD_ENABLED WHATSAPP_PHONE_NUMBER_ID WHATSAPP_BUSINESS_ACCOUNT_ID WHATSAPP_APP_SECRET WHATSAPP_POLICY_SECRET WHATSAPP_TEMPLATES_ENABLED WHATSAPP_MERCHANT_RECIPIENT_PHONE
+unset CARDAPIO_PROJECT_REF PROJECT_DB PROJECT_HOST CARDAPIO_CONFIRM PG_SSL_REJECT_UNAUTHORIZED
 unset PGHOST PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLMODE PGPORT PGPASSWORD PGUSER PGDATABASE ADMIN_OWNER_EMAIL ADMIN_OWNER_PASSWORD WHATSAPP_ACCESS_TOKEN META_CAPI_ACCESS_TOKEN VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY
 if [[ -f .env ]]; then echo 'Use uma cópia limpa sem .env para a suíte isolada.' >&2; exit 1; fi
 base=$(mktemp -d /tmp/argon28.XXXXXX)
@@ -24,7 +25,7 @@ export PGPASSWORD="$(cat "$base/pass")" PGHOST=127.0.0.1 PGPORT="$port" PGUSER=a
 if [[ $# == 0 ]]; then set -- m26 m27 m28; fi
 i=100
 for task in "$@"; do
- case "$task" in m26|m27|m28|m29|m30|m26:browser|m27:browser|m28:browser|m26:dist|pg:rls) ;; *) exit 2;; esac
+ case "$task" in m26|m27|m28|m29|m30|m301|m26:browser|m27:browser|m28:browser|m26:dist|pg:rls) ;; *) exit 2;; esac
  i=$((i+1))
  createdb "missao26_$i"
  export DATABASE_URL="$root/missao26_$i"

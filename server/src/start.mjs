@@ -1,5 +1,6 @@
 import { loadDotEnvIfPresent } from './envLoader.mjs';
 loadDotEnvIfPresent();
+import { connectionTarget, inspectConnection, managed, safeConnectionError } from './db/connectionGuard.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveDatabaseDriver } from './db/createOrderStore.mjs';
@@ -43,14 +44,21 @@ const port = Number(process.env.PORT || 3000);
 
 let engine;
 try {
+  const target = connectionTarget();
+  if (managed(target) && !isProd) throw Error('ARGON_DB_PRODUCTION_REQUIRED');
   engine = new Argon4PizzeriaEngine(undefined, {
     databaseDriver: driver,
+    allowAutomaticSeed: !managed(target),
     dbPath: driver === 'sqlite' ? defaultDbPath : undefined,
     skipInitialSync: driver === 'postgres'
   });
+  if (managed(target)) {
+    const result = await inspectConnection(await engine.dbStore._ensurePool(), target);
+    if (result.catalog !== 'visible') throw Error('ARGON_DB_CATALOG_REQUIRED');
+  }
   await engine.init();
 } catch (err) {
-  console.error(`[ARGON 4 DB FATAL] Falha ao inicializar persistência (${driver}) — sem fallback silencioso:`, err.message);
+  console.error(`[ARGON 4 DB FATAL] Falha ao inicializar persistência (${driver}) — sem fallback silencioso:`, driver === 'postgres' ? safeConnectionError(err) : err.message);
   process.exit(1);
 }
 

@@ -14,7 +14,7 @@ ARGON4_BIND_HOST	Porta e endereço de escuta. VM em loopback	Host e proxy	Sim no
 ARGON4_SQLITE_PATH	Driver legado. Não autorizar no host	Suíte histórica	Não habilitar	Laboratório	Só servidor
 BACKUP_DIR	Conexão libpq, CA, arquivo 0600 e cópia cifrada	Connect e administrador do backup	Ao usar scripts	Backup	Só servidor
 CARDAPIO_CONFIRM	Confirmação de escrita restrita à sessão autorizada	Procedimento SUPABASE.md	Para escrever	Manutenção	Só servidor
-CARDAPIO_PROJECT_REF	Travas de destino de banco e scripts	Projeto exclusivo verificado em Connect	Sim no instalador	Manutenção	Só servidor
+CARDAPIO_PROJECT_REF	Travas de destino de banco e scripts	Projeto exclusivo verificado em Connect	Sim no Supabase	Node e manutenção	Só servidor
 CHROMIUM_BIN	Binários PostgreSQL, navegador, cache de ativos e capturas	Máquina de ensaio	Conforme ambiente	Laboratório	Só servidor
 CORS_ALLOWED_ORIGINS	Origens HTTPS autorizadas, sem curinga	DNS e TLS	Sim no host	Node	Só servidor
 DATABASE_DRIVER	Selecionar postgres	Aplicativo	Sim	Node e manutenção	Só servidor
