@@ -1,3 +1,5 @@
+import { attachDatabasePool } from '@vercel/functions';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createHash } from 'node:crypto';
 import { finished } from 'node:stream/promises';
 import { Argon4PizzeriaEngine } from './domain/argon4Engine.mjs';
@@ -24,13 +26,28 @@ export function checkDeployment(env) {
   return target;
 }
 
+// Repetir somente a sonda de leitura, nunca a inicialização de contas ou o envio do pedido.
+export async function inspectSession(pool, target) {
+  for (let attempt=0; ; attempt++) {
+    try {
+      return await inspectConnection(pool, target);
+    } catch (error) {
+      const busy = error?.code === '53300' || /EMAXCONNSESSION|ECHECKOUTFAILED/.test(error?.message || '');
+      if (!busy || attempt >= 3) throw error;
+      await delay(500 * (2 ** attempt) + Math.floor(Math.random() * 250));
+    }
+  }
+}
+
 export async function initializeFunction() {
   const target = checkDeployment(process.env);
   const engine = new Argon4PizzeriaEngine(undefined, {
     databaseDriver:'postgres', skipInitialSync:true, allowAutomaticSeed:false
   });
   try {
-    const result = await inspectConnection(await engine.dbStore._ensurePool(), target);
+    const pool = await engine.dbStore._ensurePool();
+    attachDatabasePool(pool);
+    const result = await inspectSession(pool, target);
     if (result.catalog !== 'visible') throw Error('ARGON_DB_CATALOG_REQUIRED');
     await engine.init();
     const server = createArgon4HttpServer(engine, {bootstrapCreateOnly:true});

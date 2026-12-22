@@ -164,3 +164,29 @@ test('M30.2 • nome de conexão não registra links privados nem parâmetros',(
     assert.equal(appName(host),'argon4-vercel');
   }
 });
+
+test('M30.2 • lote PostgreSQL real usa só uma sessão por instância Vercel e devolve a conexão ociosa',async()=>{
+  const {attachDatabasePool}=await import('@vercel/functions');
+  const initial=process.env.VERCEL;
+  let options;
+  try {
+    process.env.VERCEL='1';
+    options=config(process.env.DATABASE_URL,{max:10,idleTimeoutMillis:30000,ssl:{rejectUnauthorized:true,ca:localCA}});
+  } finally {
+    if (initial===undefined) delete process.env.VERCEL;
+    else process.env.VERCEL=initial;
+  }
+  assert.equal(options.max,1);
+  assert.equal(options.idleTimeoutMillis,1000);
+  const pool=new pg.Pool(options);
+  attachDatabasePool(pool);
+  try {
+    const queries=await Promise.all(Array.from({length:12},()=>pool.query('SELECT pg_backend_pid() AS pid')));
+    assert.equal(new Set(queries.map(q=>q.rows[0].pid)).size,1);
+    assert.equal(pool.waitingCount,0);
+    for(let i=0;i<30 && pool.totalCount;i++) await new Promise(resolve=>setTimeout(resolve,100));
+    assert.equal(pool.totalCount,0);
+    const next=await pool.query('SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()');
+    assert.equal(next.rows[0].ssl,true);
+  } finally { await pool.end(); }
+});

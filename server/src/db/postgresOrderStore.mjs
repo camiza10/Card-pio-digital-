@@ -68,7 +68,8 @@ export function buildPostgresPoolConfig(options = {}) {
     throw new Error('POSTGRES_CONFIG_MISSING: DATABASE_URL válida (postgresql://...) é obrigatória quando DATABASE_DRIVER=postgres.');
   }
 
-  const defaultMax = process.env.VERCEL ? 2 : process.env.CARDAPIO_PROJECT_REF ? 5 : 10;
+  const serverless = Boolean(process.env.VERCEL);
+  const defaultMax = process.env.CARDAPIO_PROJECT_REF ? 5 : 10;
   const max = Number(options.max ?? process.env.PG_POOL_MAX ?? defaultMax);
   const connectionTimeoutMillis = Number(options.connectionTimeoutMillis ?? process.env.PG_CONNECTION_TIMEOUT_MS ?? 5000);
   const idleTimeoutMillis = Number(options.idleTimeoutMillis ?? process.env.PG_IDLE_TIMEOUT_MS ?? 30000);
@@ -103,9 +104,10 @@ export function buildPostgresPoolConfig(options = {}) {
   return {
     connectionString: connectionString.trim(),
     application_name: postgresApplicationName(),
-    max: Number.isSafeInteger(max) && max > 0 ? max : defaultMax,
+    // No Supavisor em modo sessão, cada cliente ocupa uma conexão até ser liberado.
+    max: serverless ? 1 : Number.isSafeInteger(max) && max > 0 ? max : defaultMax,
     connectionTimeoutMillis: Number.isFinite(connectionTimeoutMillis) && connectionTimeoutMillis > 0 ? connectionTimeoutMillis : 5000,
-    idleTimeoutMillis: Number.isFinite(idleTimeoutMillis) && idleTimeoutMillis >= 0 ? idleTimeoutMillis : 30000,
+    idleTimeoutMillis: serverless ? 1000 : Number.isFinite(idleTimeoutMillis) && idleTimeoutMillis >= 0 ? idleTimeoutMillis : 30000,
     statement_timeout: Number.isFinite(statementTimeout) && statementTimeout > 0 ? statementTimeout : 10000,
     query_timeout: Number.isFinite(queryTimeout) && queryTimeout > 0 ? queryTimeout : 10000,
     keepAlive: true,

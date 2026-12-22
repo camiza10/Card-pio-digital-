@@ -19,7 +19,7 @@ Em Settings → Environment Variables, confira os nomes e o escopo de Production
 - `NODE_ENV=production` no runtime. O adaptador usa esse padrão se o campo não for injetado. O build do projeto requer as dependências de desenvolvimento, inclusive TypeScript.
 - `ADMIN_API_TOKEN` e `SESSION_SECRET` independentes, estáveis, com 32 bytes aleatórios em hexadecimal cada. O primeiro é de manutenção e não substitui o login do funcionário.
 - `PG_SSL_REJECT_UNAUTHORIZED=true` e `WHATSAPP_CLOUD_ENABLED=false`. Esses são os padrões esperados. Não configurar credenciais de WhatsApp nesta homologação.
-- `PG_POOL_MAX` é opcional. O padrão na Vercel é 2 por instância. Ajuste considerando todas as instâncias simultâneas e o limite total de conexões.
+- `PG_POOL_MAX` é opcional. Na Vercel o adaptador limita cada instância a uma sessão e libera o cliente ocioso em um segundo com attachDatabasePool. No Node persistente o parâmetro continua configurável. Em caso de saturação transitória, apenas a sonda de leitura tenta novamente, até três vezes.
 - `PROJECT_HOST` e `PROJECT_DB` são opcionais no serviço. Se presentes, precisam coincidir com o host da URI e com `postgres`.
 
 ## Publicação e validação
