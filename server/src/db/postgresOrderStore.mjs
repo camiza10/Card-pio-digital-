@@ -11,6 +11,7 @@
  * - Sem fallback silencioso para SQLite: falhas de configuração ou conexão abortam com erro explícito.
  */
 import crypto from 'node:crypto';
+import {supabaseTls} from './supabaseTls.mjs';
 
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -58,14 +59,22 @@ export function buildPostgresPoolConfig(options = {}) {
     throw new Error('POSTGRES_CONFIG_MISSING: DATABASE_URL válida (postgresql://...) é obrigatória quando DATABASE_DRIVER=postgres.');
   }
 
-  const defaultMax = process.env.CARDAPIO_PROJECT_REF ? 5 : 10;
+  const defaultMax = process.env.VERCEL ? 2 : process.env.CARDAPIO_PROJECT_REF ? 5 : 10;
   const max = Number(options.max ?? process.env.PG_POOL_MAX ?? defaultMax);
   const connectionTimeoutMillis = Number(options.connectionTimeoutMillis ?? process.env.PG_CONNECTION_TIMEOUT_MS ?? 5000);
   const idleTimeoutMillis = Number(options.idleTimeoutMillis ?? process.env.PG_IDLE_TIMEOUT_MS ?? 30000);
   const statementTimeout = Number(options.statement_timeout ?? process.env.PG_STATEMENT_TIMEOUT_MS ?? 10000);
   const queryTimeout = Number(options.query_timeout ?? process.env.PG_QUERY_TIMEOUT_MS ?? 10000);
 
-  const isLocal = ['localhost','127.0.0.1','[::1]'].includes(new URL(connectionString).hostname);
+  const url = new URL(connectionString);
+  const isLocal = ['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+  const supabase = /^db\.[a-z0-9]{20}\.supabase\.co$/.test(url.hostname) ||
+    url.hostname.endsWith('.pooler.supabase.com');
+  if (supabase && (url.search || url.hash || (url.port || '5432') !== '5432' ||
+      options.ssl !== undefined || (process.env.PG_SSL_REJECT_UNAUTHORIZED ?? 'true') !== 'true' ||
+      process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0')) {
+    throw Error('POSTGRES_CONFIG_UNSAFE_TLS: use sessão 5432 e CA gerenciada');
+  }
   const rejectUnauthorized = String(process.env.PG_SSL_REJECT_UNAUTHORIZED ?? 'true') !== 'false';
   // pg interpreta sslmode da URL antes da configuração TLS do pool.
   if (!isLocal && process.env.NODE_ENV === 'production') {
@@ -75,7 +84,7 @@ export function buildPostgresPoolConfig(options = {}) {
       throw Error('POSTGRES_CONFIG_UNSAFE_TLS: use URL sem parâmetros e uma CA confiável');
     }
   }
-  const ssl =
+  const ssl = supabase ? supabaseTls() :
     options.ssl !== undefined
       ? options.ssl
       : isLocal

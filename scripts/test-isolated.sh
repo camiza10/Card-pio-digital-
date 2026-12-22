@@ -25,11 +25,25 @@ export PGPASSWORD="$(cat "$base/pass")" PGHOST=127.0.0.1 PGPORT="$port" PGUSER=a
 if [[ $# == 0 ]]; then set -- m26 m27 m28; fi
 i=100
 for task in "$@"; do
- case "$task" in m26|m27|m28|m29|m30|m301|m26:browser|m27:browser|m28:browser|m26:dist|pg:rls) ;; *) exit 2;; esac
+ case "$task" in m26|m27|m28|m29|m30|m301|m302|m26:browser|m27:browser|m28:browser|m26:dist|pg:rls) ;; *) exit 2;; esac
  i=$((i+1))
  createdb "missao26_$i"
  export DATABASE_URL="$root/missao26_$i"
  npm run migrate:pg
  npm run migrate:pg
+ if [[ "$task" == m302 ]]; then
+   # Material de teste efêmero, somente no cluster local descartável.
+   openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Argon Local Test CA' \
+     -addext 'basicConstraints=critical,CA:TRUE' -keyout "$base/ca.key" -out "$base/ca.crt" 2>/dev/null
+   openssl req -new -newkey rsa:2048 -nodes -subj '/CN=localhost' \
+     -keyout "$PG28_DATA/server.key" -out "$base/server.csr" 2>/dev/null
+   echo 'subjectAltName=IP:127.0.0.1,DNS:localhost' > "$base/ext"
+   openssl x509 -req -in "$base/server.csr" -CA "$base/ca.crt" -CAkey "$base/ca.key" \
+     -CAcreateserial -out "$PG28_DATA/server.crt" -days 1 -extfile "$base/ext"
+   cat "$base/ca.crt" >> "$PG28_DATA/server.crt"
+   echo 'ssl = on' >> "$PG28_DATA/postgresql.conf"
+   pg_ctl -D "$PG28_DATA" -l "$base/server.log" -m fast -w restart
+   export LOCAL_TEST_ROOT="$base/ca.crt"
+ fi
  npm run "test:$task"
 done

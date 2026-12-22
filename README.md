@@ -1,4 +1,6 @@
-# Argon 4 • Cardápio Digital • Missão 30.1
+# Argon 4 • Cardápio Digital • Missão 30.2
+
+[Conexão TLS e homologação na Vercel](docs/VERCEL302.md) atualiza as instruções da Missão 30.1. Use somente o projeto vinculado a este repositório. O deploy não aplica migrations nem cadastra a loja.
 
 Para ligar o processo Node ao projeto já instalado, siga [Conexão segura e variáveis](docs/CONEXAO301.md). Execute `npm run db:check` antes da partida. A integração contínua usa PostgreSQL descartável e não realiza deploy.
 
@@ -19,7 +21,7 @@ npm run typecheck
 npm run build
 npm ci --prefix dist --omit=dev --ignore-scripts
 export PG_BIN="$(pg_config --bindir)" CHROMIUM_BIN="$(command -v chromium)"
-npm run test:isolated -- m26 m27 m28 m29 m30 m301 pg:rls m26:dist
+npm run test:isolated -- m26 m27 m28 m29 m30 m301 m302 pg:rls m26:dist
 npm run test:isolated -- m26:browser m27:browser m28:browser
 ```
 
