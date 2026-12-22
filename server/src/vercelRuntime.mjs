@@ -33,7 +33,7 @@ export async function initializeFunction() {
     const result = await inspectConnection(await engine.dbStore._ensurePool(), target);
     if (result.catalog !== 'visible') throw Error('ARGON_DB_CATALOG_REQUIRED');
     await engine.init();
-    const server = createArgon4HttpServer(engine);
+    const server = createArgon4HttpServer(engine, {bootstrapCreateOnly:true});
     await server._ensureBootstrapAdmins();
     const service = server._notificationService;
     if (service.autoStartPushWorker) service.startWorker();

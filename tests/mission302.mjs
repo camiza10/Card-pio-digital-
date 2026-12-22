@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { email, password, launch, make } from './isolated26.mjs';
 import { supabaseTls, verifySupabaseRoot } from '../server/src/db/supabaseTls.mjs';
-import { buildPostgresPoolConfig } from '../server/src/db/postgresOrderStore.mjs';
+import { buildPostgresPoolConfig, postgresApplicationName } from '../server/src/db/postgresOrderStore.mjs';
+import { createArgon4HttpServer } from "../server/src/index.mjs";
 import { createFunctionHandler, checkDeployment } from '../server/src/vercelRuntime.mjs';
 
 const localCA = readFileSync(process.env.LOCAL_TEST_ROOT,'utf8');
@@ -131,4 +132,35 @@ test('M30.2 • adaptador HTTP compartilha instância, login, sessão, cardápio
       assert.equal(starts,1);
     });
   } finally {await app.stop();}
+});
+
+test('M30.2 • novas instâncias não alteram senha, perfil ou bloqueio de conta existente',async()=>{
+  const app = await launch();
+  const store = app.engine.dbStore;
+  const account = {id:'owner-302',email:'owner302@teste.invalid',password,display_name:'Teste controlado',
+    role:'kitchen_operator',establishment_id:app.engine.state.establishment.id};
+  const boot = (user) => createArgon4HttpServer(app.engine,{
+    bootstrapCreateOnly:true,bootstrapAdminUsers:[user],autoStartPushWorker:false
+  })._ensureBootstrapAdmins();
+  try {
+    await Promise.all([boot(account),boot(account)]);
+    const {user:first} = await store.getAdminUserByEmail(account.email);
+    assert.ok(first?.is_active);
+    await (await store._ensurePool()).query('UPDATE admin_users SET is_active=false WHERE email=$1',[account.email]);
+    const replacement = {...account,role:'establishment_admin',password:randomBytes(24).toString('hex')};
+    await boot(replacement);
+    await store.upsertAdminUser({...first,password_hash:'test-only',is_active:true},{createOnly:true});
+    const {user:last} = await store.getAdminUserByEmail(account.email);
+    assert.ok(last.password_hash === first.password_hash);
+    assert.equal(last.is_active,false);
+    assert.equal(last.role,'kitchen_operator');
+  } finally { await app.stop(); }
+});
+
+test('M30.2 • nome de conexão não registra links privados nem parâmetros',()=>{
+  const appName = host => postgresApplicationName({VERCEL:'1',VERCEL_ENV:'production',VERCEL_PROJECT_PRODUCTION_URL:host});
+  assert.equal(appName('cardapi0-example.vercel.app'),'argon4/cardapi0-example.vercel.app');
+  for (const host of ['','https://example.invalid','cardapi0.vercel.app?x=1','name@cardapi0.vercel.app']){
+    assert.equal(appName(host),'argon4-vercel');
+  }
 });

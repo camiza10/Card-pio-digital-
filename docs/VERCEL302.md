@@ -6,6 +6,8 @@ Esta versão serve o conteúdo de `public/` e encaminha `/api/*` para `api/backe
 
 A CA pública `server/src/db/certs/prod-ca-2021.crt` é a [Supabase Root 2021 CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). Validade até 26 de abril de 2031. O módulo `supabaseTls.mjs` valida a impressão digital SHA-256 do certificado, assinatura, validade e identidade de CA. Não há chave privada nesse arquivo. Ao trocar a raiz, valide a nova CA na fonte oficial, atualize a impressão digital e o arquivo juntos, rode a suíte e publique antes da expiração.
 
+Em produção, o nome de aplicação no PostgreSQL identifica o serviço e, quando disponível, o domínio público padrão cardapi0 da Vercel. Não inclui senhas, dados de conta nem parâmetros de URL.
+
 O driver pg recebe a CA apenas para endpoints Supabase, com validação de host padrão do Node, TLS 1.2 ou superior e `rejectUnauthorized: true`. A CA é lida relativamente ao módulo. O build confere a cópia em `dist` e `vercel.json` a inclui no pacote da função. Não é necessário colar o PEM em variável ou definir `NODE_EXTRA_CA_CERTS`. Não acrescente parâmetros de SSL à URI porque o parser de pg pode substituir as opções do cliente.
 
 ## Configuração no projeto vinculado ao GitHub
@@ -24,7 +26,7 @@ Em Settings → Environment Variables, confira os nomes e o escopo de Production
 
 1. A integração Git dispara a publicação da main. `npm run build:vercel` verifica o pacote e exige, fora de preview, uma transação somente leitura no projeto esperado, certificado válido, sessão 5432, 27 tabelas com RLS e catálogo visível. Procure `ARGON_SESSION_TLS_OK`. Em caso de falha, o build interrompe a promoção. O build não executa migrations, não cria usuários e não faz pedidos.
 2. Confirme o SHA no painel e a resposta JSON 200 de `GET /api/health`. Verifique o conteúdo de `GET /api/catalog`. Um 200 da página estática não prova que o backend está conectado.
-3. Para o primeiro acesso, prefira criar um funcionário por `npm run staff:create` em ambiente de manutenção, conforme [instruções](SUPABASE.md). O bootstrap existente aceita `ADMIN_OWNER_EMAIL` e `ADMIN_OWNER_PASSWORD_HASH` com `ADMIN_OWNER_PASSWORD_SALT` no formato scrypt do projeto. Remova os valores de bootstrap após o cadastro e publique novamente para evitar redefinições. Não crie usuários em cada deploy.
+3. Para o primeiro acesso, prefira criar um funcionário por `npm run staff:create` em ambiente de manutenção, conforme [instruções](SUPABASE.md). O bootstrap existente aceita `ADMIN_OWNER_EMAIL` e `ADMIN_OWNER_PASSWORD_HASH` com `ADMIN_OWNER_PASSWORD_SALT` no formato scrypt do projeto. Na Vercel, uma conta já existente é preservada inclusive em inicializações concorrentes. Remova os valores de bootstrap após o cadastro e publique novamente.
 4. Na homologação protegida, valide o login individual e a sessão HttpOnly. Faça um pedido fictício em horário autorizado, confira o painel, repita o envio com a mesma chave e confirme que o banco contém uma venda. Não habilite o checkout público. Qualquer falha de inicialização retorna 503 genérico por um intervalo curto e permite nova tentativa sem repetir a escrita.
 5. Para reverter o código use o último deploy saudável compatível na Vercel. Não reverta o banco e não reinstale as migrations para tratar um problema de confiança TLS.
 

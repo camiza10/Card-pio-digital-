@@ -53,6 +53,15 @@ export function toPgUuid(rawId, namespaceUuid = ARGON4_UUID_V5_NAMESPACE) {
   ].join("-");
 }
 
+// Nome operacional visto no Supavisor. Somente o domínio público padrão, sem URL privada.
+export function postgresApplicationName(env = process.env) {
+  if (!env.VERCEL) return 'argon4-node';
+  const host = env.VERCEL_PROJECT_PRODUCTION_URL || '';
+  if (env.VERCEL_ENV === 'production' && /^cardapi0(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host)
+      && host.length <= 55) return 'argon4/' + host;
+  return 'argon4-vercel';
+}
+
 export function buildPostgresPoolConfig(options = {}) {
   const connectionString = options.connectionString ?? process.env.DATABASE_URL;
   if (!connectionString || typeof connectionString !== 'string' || !/^postgres(ql)?:\/\//i.test(connectionString.trim())) {
@@ -93,6 +102,7 @@ export function buildPostgresPoolConfig(options = {}) {
 
   return {
     connectionString: connectionString.trim(),
+    application_name: postgresApplicationName(),
     max: Number.isSafeInteger(max) && max > 0 ? max : defaultMax,
     connectionTimeoutMillis: Number.isFinite(connectionTimeoutMillis) && connectionTimeoutMillis > 0 ? connectionTimeoutMillis : 5000,
     idleTimeoutMillis: Number.isFinite(idleTimeoutMillis) && idleTimeoutMillis >= 0 ? idleTimeoutMillis : 30000,
@@ -1913,7 +1923,7 @@ export class PostgresOrderStore {
     };
   }
 
-  async upsertAdminUser(user) {
+  async upsertAdminUser(user, {createOnly = false} = {}) {
     const pool = await this._ensurePool();
     const rawId = String(user.id || '').trim() || `adm-${String(user.email || '').trim().toLowerCase()}`;
     const pgId = toPgUuid(rawId);
@@ -1923,7 +1933,7 @@ export class PostgresOrderStore {
       `INSERT INTO public.admin_users (
         id, external_id, establishment_id, email, full_name, display_name, role, password_hash, password_salt, is_active, created_at, updated_at, last_login_at
       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
-      ON CONFLICT (email) DO UPDATE SET
+      ${createOnly ? 'ON CONFLICT DO NOTHING' : `ON CONFLICT (email) DO UPDATE SET
         external_id = COALESCE(EXCLUDED.external_id, public.admin_users.external_id),
         establishment_id = EXCLUDED.establishment_id,
         full_name = EXCLUDED.full_name,
@@ -1932,7 +1942,7 @@ export class PostgresOrderStore {
         password_hash = EXCLUDED.password_hash,
         password_salt = EXCLUDED.password_salt,
         is_active = EXCLUDED.is_active,
-        updated_at = EXCLUDED.updated_at
+        updated_at = EXCLUDED.updated_at`}
       RETURNING id, external_id, establishment_id, email, full_name, display_name, role, is_active, created_at, updated_at, last_login_at`,
       [
         pgId,

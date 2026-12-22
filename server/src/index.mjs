@@ -1040,6 +1040,8 @@ export function createArgon4HttpServer(engine = new Argon4PizzeriaEngine(), conf
       for (const u of list) {
         const email = normalizeAdminEmail(u.email);
         if (!email) continue;
+        // Uma nova instância não pode reativar a conta nem restaurar a senha inicial.
+        if (config.bootstrapCreateOnly && (await engine.dbStore.getAdminUserByEmail(email))?.user) continue;
         let pHash = u.password_hash;
         let pSalt = u.password_salt;
         if (!pHash || !pSalt) {
@@ -1059,7 +1061,7 @@ export function createArgon4HttpServer(engine = new Argon4PizzeriaEngine(), conf
           is_active: u.is_active !== false,
           created_at: nowIso,
           updated_at: nowIso
-        });
+        }, {createOnly:config.bootstrapCreateOnly === true});
       }
     })();
     return _bootstrapPromise;
